@@ -40,7 +40,7 @@ create or replace function public.rabin_save_project(p_id uuid,p_payload jsonb,p
 returns public.rabin_projects language plpgsql security definer set search_path=pg_catalog,public as $$
 declare
  r public.rabin_projects; v_role text; v_name text; oldp jsonb; newp jsonb:=p_payload;
- oldstatus text; newstatus text; l jsonb; a jsonb; prior jsonb;
+ oldstatus text; newstatus text; n jsonb; l jsonb; a jsonb; prior jsonb;
  allow_budget boolean; owner_ok boolean; expected_history jsonb; line_ids text[];
 begin
  select role,name into v_role,v_name from public.rabin_profiles where id=auth.uid() and active=true;
@@ -65,7 +65,7 @@ begin
   end if;
   allow_budget:=oldstatus='draft' and owner_ok;
   if not allow_budget and (newp->'lines' is distinct from oldp->'lines' or newp->'discount' is distinct from oldp->'discount' or newp->'tax' is distinct from oldp->'tax' or newp->'contingency' is distinct from oldp->'contingency') then raise exception 'Rincian RAB terkunci. Buat revisi sebelum mengubahnya.'; end if;
-  if not allow_budget and (newp-ARRAY['actuals','logs','history','revision','status','phase','progress','notes']) is distinct from (oldp-ARRAY['actuals','logs','history','revision','status','phase','progress','notes']) then raise exception 'Informasi proyek terkunci di luar draf.'; end if;
+  if not allow_budget and (newp-ARRAY['actuals','logs','history','revision','status','phase','progress','notes','needs']) is distinct from (oldp-ARRAY['actuals','logs','history','revision','status','phase','progress','notes','needs']) then raise exception 'Informasi proyek terkunci di luar draf.'; end if;
   if newp->'actuals' is distinct from oldp->'actuals' then
    if v_role not in ('admin','finance') or oldstatus<>'approved' or newstatus<>'approved' then raise exception 'Tidak diizinkan mengubah realisasi.'; end if;
    -- Existing transaction facts remain immutable. Only a one-way cancellation is allowed.
@@ -94,6 +94,19 @@ begin
  for a in select value from jsonb_array_elements(newp->'actuals') loop
   if a->>'id' is null or a->>'lineId' is null or not coalesce((a->>'lineId')=any(line_ids),false) or coalesce((a->>'amount')::numeric,0) not between 1 and 100000000000000 or (a->>'amount')::numeric<>trunc((a->>'amount')::numeric) or a->>'date' is null or (a->>'date')::date>current_date or length(trim(coalesce(a->>'vendor','')))=0 or length(trim(coalesce(a->>'reference','')))=0 or length(trim(coalesce(a->>'description','')))=0 then raise exception 'Transaksi realisasi tidak valid.'; end if;
   if coalesce((a->>'void')::boolean,false) and length(trim(coalesce(a->>'voidReason','')))=0 then raise exception 'Alasan pembatalan wajib diisi.'; end if;
+ end loop;
+ -- Project requirements may be updated by the project owner or admin even after approval.
+ if jsonb_typeof(coalesce(newp->'needs','[]'::jsonb)) is distinct from 'array' then raise exception 'Daftar kebutuhan tidak valid.'; end if;
+ if jsonb_array_length(coalesce(newp->'needs','[]'::jsonb))>5000 then raise exception 'Jumlah kebutuhan melebihi batas.'; end if;
+ if (select count(*) from jsonb_array_elements(coalesce(newp->'needs','[]'::jsonb)))<>(select count(distinct value->>'id') from jsonb_array_elements(coalesce(newp->'needs','[]'::jsonb))) then raise exception 'ID kebutuhan tidak unik.'; end if;
+ for n in select value from jsonb_array_elements(coalesce(newp->'needs','[]'::jsonb)) loop
+  if n->>'id' is null or length(trim(coalesce(n->>'name','')))=0 or length(trim(coalesce(n->>'spec','')))=0 or length(trim(coalesce(n->>'category','')))=0 or length(trim(coalesce(n->>'pic','')))=0 or length(trim(coalesce(n->>'unit','')))=0 or n->>'neededBy' is null then raise exception 'Lengkapi detail kebutuhan proyek.'; end if;
+  perform (n->>'neededBy')::date;
+  if coalesce((n->>'qty')::numeric,0) not between 0.001 and 1000000000 or coalesce((n->>'price')::numeric,-1) not between 0 and 1000000000000 or coalesce((n->>'fulfilled')::numeric,-1)<0 or (n->>'fulfilled')::numeric>(n->>'qty')::numeric then raise exception 'Jumlah atau estimasi kebutuhan tidak valid.'; end if;
+  if coalesce(n->>'priority','') not in ('low','normal','high','urgent') or coalesce(n->>'status','') not in ('identified','requested','processing','partial','fulfilled','cancelled') then raise exception 'Status atau prioritas kebutuhan tidak valid.'; end if;
+  if n->>'status'='fulfilled' and (n->>'fulfilled')::numeric<>(n->>'qty')::numeric then raise exception 'Jumlah kebutuhan belum seluruhnya terpenuhi.'; end if;
+  if n->>'status'='partial' and ((n->>'fulfilled')::numeric<=0 or (n->>'fulfilled')::numeric>=(n->>'qty')::numeric) then raise exception 'Pemenuhan sebagian tidak valid.'; end if;
+  if n->>'status' not in ('partial','fulfilled','cancelled') and (n->>'fulfilled')::numeric<>0 then raise exception 'Sesuaikan status dengan jumlah pemenuhan.'; end if;
  end loop;
  -- Revisions and audit are assigned by the server, not trusted from clients.
  expected_history:=coalesce(oldp->'history','[]'::jsonb);

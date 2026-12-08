@@ -1,7 +1,7 @@
 window.RAB_CONFIG = {
-  // demo: penyimpanan lokal. supabase: login dan database perusahaan.
-  mode: 'demo',
-  company: 'Perusahaan Anda',
-  supabaseUrl: 'https://hhyawmryzlirgwebjfpb.supabase.co',
-  publishableKey: 'sb_publishable_ww1qPDu7NIsUozNNF6Lc4A_Mc9YgFtt'
+  // supabase untuk data bersama; demo hanya untuk mencoba secara lokal.
+  mode: 'supabase',
+  company: 'PT. Simple Code Studio',
+  supabaseUrl: '', // Isi Project URL, contoh https://PROJECT_REF.supabase.co
+  publishableKey: '' // Publishable key atau legacy anon key, bukan secret/service_role
 };
