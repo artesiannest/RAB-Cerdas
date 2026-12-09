@@ -13,3 +13,5 @@ html{scroll-padding-top:100px}body{min-width:0}.layout,.workspace,#content,.pane
 @media(prefers-reduced-motion:reduce){aside#sidebar{transition:none}}
 @media print{.menu-backdrop,.menu-close,.mobile-toggle,#sync-status{display:none!important}body.menu-open{overflow:visible}.topbar{position:static}.layout{display:block}.table-wrap,.line-chart{overflow:visible;scrollbar-gutter:auto}.table-wrap td{max-width:none}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.form-actions{position:static}}
 body:has(dialog[open]){overflow:hidden}
+/* Pilihan terarah tanpa membatasi nilai khusus pengguna. */
+.choice-field{min-width:0}.choice-field>label{margin-top:15px}.choice-field select{width:100%;max-width:100%}.custom-choice{padding:12px;border:1px dashed #bad8d0;border-radius:10px;background:#f4faf7;margin-top:10px!important;font-size:13px}.custom-choice input{margin-top:7px}.choice-field:focus-within>label{color:var(--brand)}
