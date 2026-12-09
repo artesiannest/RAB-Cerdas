@@ -147,3 +147,10 @@ Verifikasi pembaruan: formulir kebutuhan, pemenuhan sebagian, rendering tab, pem
 Sidebar navy, kartu ringkasan, tabel dan formulir diperbarui. Dashboard menampilkan realisasi kumulatif 6/12 bulan dengan baseline anggaran disetujui saat ini. Baseline menggunakan snapshot terakhir bila revisi belum disetujui; bukan histori anggaran bulanan. Transaksi batal dan tanggal setelah hari ini tidak dihitung dalam grafik. Rincian angka tersedia melalui Lihat angka grafik. Grafik SVG berjalan tanpa CDN atau library tambahan.
 
 Untuk memperbarui website yang sudah terhubung: timpa app.js dan style.css saja. Pertahankan config.js milik Anda agar Project URL dan key tetap terisi. Tidak perlu menjalankan ulang SQL untuk perubahan tampilan ini.
+
+## Format perancangan RAB v2
+Lihat PANDUAN_PERANCANGAN_RAB.md untuk metode dan batas penerapan. Instalasi lama wajib menjalankan supabase/update_perancangan_v2.sql, lalu upload index.html, app.js dan style.css. Pertahankan config.js yang sudah terhubung. Panduan urutan update tersedia di PANDUAN_UPDATE_RAB_V2.md.
+
+
+## Pembaruan v3
+Lihat `PANDUAN_UPDATE_RAB_V3.md` untuk WBS bertingkat, rekap yang rekonsiliasi, perbandingan revisi, batas model pajak, dan langkah upgrade Supabase/GitHub Pages.

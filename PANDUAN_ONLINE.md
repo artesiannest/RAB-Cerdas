@@ -41,3 +41,9 @@ window.RAB_CONFIG = {
 - Tampilan masih lama: Ctrl+Shift+R.
 
 Data Neon tidak dipindahkan otomatis. Database Neon yang sudah ada tidak diubah atau dihapus. Jika RAB sudah pernah menggunakan Supabase dengan skema ini, pakai proyek Supabase yang sama untuk mengakses data sebelumnya. Cadangkan data sebelum menjalankan perubahan pada database aktif.
+
+## Akun demo pada halaman login
+Halaman login menampilkan demosys@gmail.com / Demo123!. Ini adalah keterangan login; buat akun tersebut terlebih dahulu melalui Authentication > Users lalu beri profil rabin_profiles dengan role yang sesuai melalui SQL Editor. Menampilkan kredensial tidak otomatis membuat user Supabase.
+
+## Pembaruan login login2
+Upload ulang index.html, app.js dan style.css langsung ke root repository, lalu tunggu deployment GitHub Pages selesai dan tekan Ctrl+Shift+R. index.html memakai versi URL aset baru untuk menghindari cache JS/CSS lama. Jangan menimpa config.js yang sudah terhubung. Akun demo lokal admin sekarang sama dengan keterangan cloud: demosys@gmail.com / Demo123!. Akun cloud tetap harus dibuat di Supabase.
